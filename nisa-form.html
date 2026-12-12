@@ -28,6 +28,7 @@ header button{background:transparent;border:1px solid currentColor;color:inherit
 .chip{border:1px solid var(--bd);background:var(--in);color:var(--tx);border-radius:16px;padding:6px 12px;font:inherit}
 .chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
 input{font:inherit;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--in);color:var(--tx);width:100%;min-width:0}
+input[type=range]{padding:0;accent-color:var(--ac)}
 .row{display:flex;align-items:center;gap:8px}.row span{flex:1}.row input{width:90px}
 .gr{display:grid;grid-template-columns:1fr 56px 56px 30px;gap:6px;align-items:center;font-size:14px}
 .net{font-weight:600;color:var(--ac)}
@@ -58,7 +59,7 @@ function chips(o,multi,cb){const w=mk('div','chips'),S=new Set();o.forEach(x=>{c
 function ld(){try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return[]}}
 function sv(a){try{localStorage.setItem(K,JSON.stringify(a))}catch(e){}}
 
-function s0(){R={};chat.replaceChildren();bub('Merhaba Nisa 👋 Günün raporunu birlikte dolduralım. Acele yok, her adım kısa.');comp.replaceChildren(btn('Başla',()=>{bub('Başla',1);s1()}))}
+function s0(){R={};chat.replaceChildren();bub('Merhaba Nisa 👋 Günün raporunu birlikte dolduralım. Acele yok, her adım kısa.');comp.replaceChildren(btn('Başla',()=>{bub('Başla',1);sA()}))}
 
 function s1(){bub('🏫 Bugün okul nasıldı?');const c=chips(['Okula gittim','Gidemedim']),t=inp('text','Okulda neler işlendi? (isteğe bağlı)');
 comp.replaceChildren(c,t,btn('Gönder',()=>{R.okul=[Array.from(c.S)[0],t.value.trim()].filter(Boolean).join(' – ')||'—';bub(R.okul,1);s2()}))}
@@ -86,15 +87,29 @@ function s5(){bub('🌿 Dinlenmek için ne yaptın?');const c=chips(['Yürüyü�
 comp.replaceChildren(c,m,btn('Gönder',()=>{const l=Array.from(c.S);R.din=l.length?l.join(', ')+(m.value?' – '+m.value+' dk':''):'Yapmadım';bub(R.din,1);s6()}))}
 
 function s6(){bub('❓ Bugün toplam kaç soru çözdün?');const q=inp('number','Soru sayısı');
-comp.replaceChildren(q,btn('Gönder',()=>{R.soru=q.value===''?'—':q.value;bub(R.soru,1);s7()}))}
+comp.replaceChildren(q,btn('Gönder',()=>{R.soru=q.value===''?'—':q.value;bub(R.soru,1);sC()}))}
+
+function sA(){bub('⚡ Bugünkü enerjin ve motivasyonun nasıl? Kaydırıcıları ayarla.');
+const sl=l=>{const w=mk('div'),h=mk('div','row'),v=mk('b',null,'5/10'),i=mk('input');i.type='range';i.min=0;i.max=10;i.step=1;i.value=5;i.oninput=()=>{v.textContent=i.value+'/10'};h.append(mk('span',null,l),v);w.append(h,i);return{w:w,i:i}};
+const e=sl('Bugünkü enerjim'),m=sl('Motivasyonum');
+comp.replaceChildren(e.w,m.w,btn('Gönder',()=>{R.en=e.i.value+'/10';R.mo=m.i.value+'/10';bub('Enerji '+R.en+' · Motivasyon '+R.mo,1);sB()}))}
+
+function sB(){bub('🗓️ Bugün neler vardı?');const c=chips(['Okul','Dershane','Özel öğretmen','Deneme','Ders çalıştım','Arkadaşlar','Dinlendim'],1);
+comp.replaceChildren(c,btn('Gönder',()=>{const l=Array.from(c.S);R.neler=l.length?l.join(', '):'—';bub(R.neler,1);s1()}))}
+
+function sC(){bub('🎯 Odağın nasıldı?');const c=chips(['İyiydi','Dağınıktı','Telefon çekti','Sıkıldım','Yoruldum','Konu zordu'],1);
+comp.replaceChildren(c,btn('Gönder',()=>{const l=Array.from(c.S);R.odak=l.length?l.join(', '):'—';bub(R.odak,1);sD()}))}
+
+function sD(){bub('😴 Dün gece kaç saat uyudun?');const c=chips(['6 saatten az','6–7 saat','7–8 saat','8 saatten fazla']);
+comp.replaceChildren(c,btn('Gönder',()=>{R.uyku=Array.from(c.S)[0]||'—';bub(R.uyku,1);s7()}))}
 
 function s7(){bub('💬 İstersen bugünle ilgili tek bir cümle yaz. Boş bırakabilirsin.');const t=inp('text','Bugün aklımda kalan…');
 comp.replaceChildren(t,btn('Gönder',()=>{R.not=t.value.trim();bub(R.not||'Atla',1);fin()}))}
 
 function fin(){const d=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
-const L=['📋 Günlük Rapor – '+d,'🏫 Okul: '+R.okul,'📚 Ders: '+R.ders];
+const L=['📋 Günlük Rapor – '+d,'⚡ Enerji: '+R.en+' · 🔥 Motivasyon: '+R.mo,'🗓️ Bugün: '+R.neler,'🏫 Okul: '+R.okul,'📚 Ders: '+R.ders];
 L.push(R.den?'📝 Deneme'+(R.den.ad?' ('+R.den.ad+')':'')+': '+R.den.parts.join(' | ')+' → Net '+R.den.net.toFixed(2):'📝 Deneme: yok');
-L.push('🎥 Kunduz Online Ders: '+R.kun,'🌿 Dinlenme: '+R.din,'❓ Soru sayısı: '+R.soru);
+L.push('🎥 Kunduz Online Ders: '+R.kun,'🌿 Dinlenme: '+R.din,'❓ Soru sayısı: '+R.soru,'🎯 Odak: '+R.odak,'😴 Uyku: '+R.uyku);
 if(R.not)L.push('💬 '+R.not);
 const t=L.join('\n'),h=ld();h.unshift({d:d,t:t,n:R.den?R.den.net:null,q:R.soru});sv(h.slice(0,30));
 bub('İşte bugünün raporu 👇');bub(t,1);
